@@ -169,7 +169,7 @@ class TestDivision:
         b = 0
 
         # Act & Assert
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="^Cannot divide by zero$"):
             calc.divide(a, b)
 
 
@@ -184,7 +184,7 @@ class TestInputValidation:
         b = 1
 
         # Act & Assert
-        with pytest.raises(InvalidInputException):
+        with pytest.raises(InvalidInputException, match="outside the valid range"):
             calc.add(a, b)
 
     def test_value_below_min_raises_invalid_input_exception(self):
@@ -195,5 +195,55 @@ class TestInputValidation:
         b = 1
 
         # Act & Assert
+        with pytest.raises(InvalidInputException, match="outside the valid range"):
+            calc.add(a, b)
+
+    def test_max_value_is_accepted(self):
+        """Test that exactly 1,000,000 is accepted."""
+        # Arrange
+        calc = Calculator()
+        a = 1000000
+        b = 0
+        expected = 1000000
+
+        # Act
+        result = calc.add(a, b)
+
+        # Assert
+        assert result == expected
+
+    def test_min_value_is_accepted(self):
+        """Test that exactly -1,000,000 is accepted."""
+        # Arrange
+        calc = Calculator()
+        a = -1000000
+        b = 0
+        expected = -1000000
+
+        # Act
+        result = calc.add(a, b)
+
+        # Assert
+        assert result == expected
+
+    def test_add_second_argument_above_max_raises_invalid_input_exception(self):
+        """Test that add checks the second argument too."""
+        # Arrange
+        calc = Calculator()
+        a = 1
+        b = 1000001
+
+        # Act & Assert
         with pytest.raises(InvalidInputException):
             calc.add(a, b)
+
+    def test_subtract_second_argument_below_min_raises_invalid_input_exception(self):
+        """Test that subtract checks the second argument too."""
+        # Arrange
+        calc = Calculator()
+        a = 1
+        b = -1000001
+
+        # Act & Assert
+        with pytest.raises(InvalidInputException):
+            calc.subtract(a, b)
